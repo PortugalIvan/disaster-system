@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>➕ New Resource Request</h2>
+
+<form method="POST">
+    <label for="evac_center_id">Evacuation Center</label>
+    <select name="evac_center_id" required>
+        {% for center in centers %}
+            <option value="{{ center._id }}">{{ center.name }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="resource_type">Resource Type</label>
+    <input type="text" name="resource_type" placeholder="e.g. Rice, Medicine" required>
+
+    <label for="quantity">Quantity</label>
+    <input type="number" name="quantity" required>
+
+    <label for="unit">Unit</label>
+    <input type="text" name="unit" placeholder="e.g. sacks, boxes" required>
+
+    <button type="submit" class="btn btn-primary">Submit Request</button>
+</form>
+{% endblock %}

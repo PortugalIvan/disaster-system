@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+{% block title %}Assign Family to Evacuation Center{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+    border-radius: 12px;
+    color: white;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.page-header h1 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.info-box {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-left: 5px solid #0284c7;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.info-box .row > div {
+    padding: 0.5rem 0;
+}
+.info-box strong {
+    color: #0369a1;
+}
+.search-box {
+    border-radius: 10px;
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+.search-box:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    outline: none;
+}
+.table-container {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+.table {
+    margin-bottom: 0;
+}
+.table thead th {
+    background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+    color: white;
+    font-weight: 600;
+    padding: 1rem;
+    border: none;
+    text-align: center;
+}
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+    text-align: center;
+    border-bottom: 1px solid #f3f4f6;
+}
+.table tbody tr:hover {
+    background-color: #f9fafb;
+    transition: background-color 0.2s;
+}
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-block;
+}
+.status-available {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+.status-full {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+.status-low {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+.radio-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.radio-container input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #3b82f6;
+}
+.radio-container input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+.btn-primary-custom {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: none;
+    padding: 12px 32px;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+.btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+}
+.btn-secondary-custom {
+    background-color: #6b7280;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+.btn-secondary-custom:hover {
+    background-color: #4b5563;
+    transform: translateY(-2px);
+}
+.capacity-bar {
+    width: 100%;
+    height: 8px;
+    background-color: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 4px;
+}
+.capacity-fill {
+    height: 100%;
+    transition: width 0.3s;
+}
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #9ca3af;
+}
+.empty-state i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-user-plus"></i> 
+            Assign Family to Evacuation Center
+        </h1>
+        <p class="mb-0 opacity-90">
+            Select an available evacuation center for <strong>{{ family.family_name or 'this family' }}</strong>
+        </p>
+    </div>
+
+    <!-- Family Info -->
+    <div class="info-box">
+        <h5 class="mb-3">
+            <i class="fas fa-users"></i> Family Information
+        </h5>
+        <div class="row">
+            <div class="col-md-6 col-lg-3">
+                <p class="mb-2">
+                    <i class="fas fa-id-badge text-primary"></i>
+                    <strong>Family Code:</strong><br>
+                    <span class="text-muted">{{ family.family_code or family._id or 'N/A' }}</span>
+                </p>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <p class="mb-2">
+                    <i class="fas fa-user text-success"></i>
+                    <strong>Head of Family:</strong><br>
+                    <span class="text-muted">{{ family.head or family.head_of_family or 'N/A' }}</span>
+                </p>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <p class="mb-2">
+                    <i class="fas fa-users text-info"></i>
+                    <strong>Members:</strong><br>
+                    <span class="text-muted">{{ family.members|length if family.members else '0' }} person(s)</span>
+                </p>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <p class="mb-2">
+                    <i class="fas fa-map-marker-alt text-danger"></i>
+                    <strong>Barangay:</strong><br>
+                    <span class="text-muted">{{ family.barangay or 'N/A' }}</span>
+                </p>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-6">
+                <p class="mb-0">
+                    <i class="fas fa-phone text-warning"></i>
+                    <strong>Contact:</strong>
+                    <span class="text-muted">{{ family.contact or family.contact_number or 'N/A' }}</span>
+                </p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-0">
+                    <i class="fas fa-info-circle text-secondary"></i>
+                    <strong>Current Status:</strong>
+                    {% if family.status == 'Assigned' %}
+                        <span class="status-badge status-full">Already Assigned</span>
+                    {% else %}
+                        <span class="status-badge status-available">Available for Assignment</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="mb-3">
+        <input type="text" 
+               class="form-control search-box" 
+               id="searchInput" 
+               onkeyup="filterCenters()" 
+               placeholder="🔍 Search evacuation centers by name, barangay, or location...">
+    </div>
+
+    <!-- Form -->
+    <form action="{{ url_for('assign_family', id=family._id|string) }}" method="POST" id="assignForm">
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Select</th>
+                        <th>Evacuation Center</th>
+                        <th>Barangay</th>
+                        <th>Manager</th>
+                        <th>Capacity</th>
+                        <th style="width: 180px;">Occupancy</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="centerTable">
+                    {% if centers and centers|length > 0 %}
+                        {% for center in centers %}
+                        {% set capacity = center.capacity or center.max_capacity or 0 %}
+                        {% set occupancy = center.current_occupancy or 0 %}
+                        {% set available = capacity - occupancy %}
+                        {% set percent = (occupancy / capacity * 100) if capacity > 0 else 0 %}
+                        {% set is_full = occupancy >= capacity %}
+                        
+                        <tr class="center-row" data-available="{{ not is_full }}">
+                            <td>
+                                <div class="radio-container">
+                                    <input type="radio" 
+                                           name="center_id" 
+                                           value="{{ center._id|string }}"
+                                           {% if is_full %}disabled{% endif %}
+                                           required>
+                                </div>
+                            </td>
+                            <td style="text-align: left;">
+                                <strong>{{ center.name or 'N/A' }}</strong><br>
+                                <small class="text-muted">{{ center.address or '' }}</small>
+                            </td>
+                            <td>{{ center.barangay or 'N/A' }}</td>
+                            <td>
+                                <small>{{ center.manager or 'N/A' }}</small>
+                            </td>
+                            <td>
+                                <strong>{{ capacity }}</strong>
+                            </td>
+                            <td>
+                                <div>
+                                    <small class="d-block mb-1">
+                                        <strong>{{ occupancy }}</strong> / {{ capacity }}
+                                        <span class="text-muted">({{ "%.0f"|format(percent) }}%)</span>
+                                    </small>
+                                    <div class="capacity-bar">
+                                        <div class="capacity-fill 
+                                            {% if percent >= 90 %}bg-danger
+                                            {% elif percent >= 75 %}bg-warning
+                                            {% else %}bg-success{% endif %}" 
+                                            style="width: {{ percent }}%;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if is_full %}
+                                    <span class="status-badge status-full">
+                                        <i class="fas fa-times-circle"></i> Full
+                                    </span>
+                                {% elif available <= 10 %}
+                                    <span class="status-badge status-low">
+                                        <i class="fas fa-exclamation-triangle"></i> Low ({{ available }} left)
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-available">
+                                        <i class="fas fa-check-circle"></i> Available
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <i class="fas fa-home"></i>
+                                    <h5>No Evacuation Centers Found</h5>
+                                    <p class="text-muted mb-0">Please add evacuation centers first before assigning families.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Buttons -->
+        {% if centers and centers|length > 0 %}
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a href="{{ url_for('families') }}" class="btn btn-secondary-custom">
+                <i class="fas fa-arrow-left"></i> Back to Families
+            </a>
+            <button type="submit" class="btn btn-primary-custom">
+                <i class="fas fa-user-plus"></i> Assign to Selected Center
+            </button>
+        </div>
+        {% else %}
+        <div class="text-center mt-4">
+            <a href="{{ url_for('families') }}" class="btn btn-secondary-custom">
+                <i class="fas fa-arrow-left"></i> Back to Families
+            </a>
+            <a href="{{ url_for('add_evac_center') }}" class="btn btn-primary-custom">
+                <i class="fas fa-plus"></i> Add Evacuation Center
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Search/Filter Centers
+function filterCenters() {
+    const input = document.getElementById("searchInput");
+    const filter = input.value.toLowerCase();
+    const rows = document.querySelectorAll("#centerTable .center-row");
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+}
+
+// Form validation
+document.getElementById('assignForm').addEventListener('submit', function(e) {
+    const selected = document.querySelector('input[name="center_id"]:checked');
+    
+    if (!selected) {
+        e.preventDefault();
+        alert('Please select an evacuation center before submitting.');
+        return false;
+    }
+    
+    const row = selected.closest('tr');
+    const centerName = row.querySelector('strong').textContent;
+    
+    const confirmed = confirm(
+        `Assign family to ${centerName}?\n\n` +
+        `Family: {{ family.family_name or 'Unknown' }}\n` +
+        `Members: {{ family.members|length if family.members else '0' }} person(s)\n\n` +
+        `Do you want to continue?`
+    );
+    
+    if (!confirmed) {
+        e.preventDefault();
+    }
+});
+
+// Highlight selected row
+document.querySelectorAll('input[name="center_id"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('#centerTable tr').forEach(tr => {
+            tr.style.backgroundColor = '';
+        });
+        if (this.checked) {
+            this.closest('tr').style.backgroundColor = '#eff6ff';
+        }
+    });
+});
+</script>
+{% endblock %}

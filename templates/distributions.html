@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Distributions{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+.stats-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+.stats-card h2 {
+    font-weight: 700;
+}
+.bg-primary { background: linear-gradient(135deg, #4e73df, #224abe); }
+.bg-success { background: linear-gradient(135deg, #1cc88a, #17a673); }
+.bg-warning { background: linear-gradient(135deg, #f6c23e, #dda20a); }
+.bg-info { background: linear-gradient(135deg, #36b9cc, #2c9faf); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="dashboard-title">
+                <i class="fas fa-hand-holding-heart"></i> Distributions
+            </h1>
+            <p class="text-muted mb-0">Manage and track distributed donations and their status.</p>
+        </div>
+        <div>
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addDistributionModal">
+                <i class="fas fa-plus"></i> Add Distribution
+            </button>
+            <a href="{{ url_for('add_distribution') }}" class="btn btn-outline-primary">
+                <i class="fas fa-file-csv"></i> Export CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stats-card bg-primary text-white">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-boxes fa-2x me-3"></i>
+                    <div>
+                        <h6>Total Distributions</h6>
+                        <h2>{{ total_distributions or 0 }}</h2>
+                        <small>All time</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card bg-success text-white">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-check-circle fa-2x me-3"></i>
+                    <div>
+                        <h6>Completed</h6>
+                        <h2>{{ completed_distributions or 0 }}</h2>
+                        <small>Successfully delivered</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card bg-warning text-dark">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-hourglass-half fa-2x me-3"></i>
+                    <div>
+                        <h6>Pending</h6>
+                        <h2>{{ pending_distributions or 0 }}</h2>
+                        <small>Awaiting delivery</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card bg-info text-white">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-truck fa-2x me-3"></i>
+                    <div>
+                        <h6>Today</h6>
+                        <h2>{{ distributions_today or 0 }}</h2>
+                        <small>Distributed today</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="distributionTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all_distributions" type="button">
+                <i class="fas fa-list"></i> All Distributions
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#distribution_history" type="button">
+                <i class="fas fa-history"></i> History
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+
+        <!-- All Distributions -->
+        <div class="tab-pane fade show active" id="all_distributions">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <!-- Search + Filter -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control" id="searchDistributions" placeholder="Search distributions...">
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="filterStatus">
+                                <option value="">All Status</option>
+                                <option value="received">Received</option>
+                                <option value="pending">Pending</option>
+                                <option value="processing">Processing</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Donor</th>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Received By</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="distributionTableBody">
+                                {% if distributions %}
+                                    {% for dist in distributions %}
+                                    <tr>
+                                        <td>{{ dist.date }}</td>
+                                        <td><strong>{{ dist.donor }}</strong></td>
+                                        <td>{{ dist.item }}</td>
+                                        <td>{{ dist.quantity }} {{ dist.unit }}</td>
+                                        <td>
+                                            {% if dist.status == 'received' %}
+                                                <span class="badge bg-success">Received</span>
+                                            {% elif dist.status == 'pending' %}
+                                                <span class="badge bg-warning text-dark">Pending</span>
+                                            {% else %}
+                                                <span class="badge bg-info">Processing</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ dist.received_by or 'N/A' }}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-info" onclick="viewDistribution('{{ dist._id }}')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {% if dist.status == 'pending' %}
+                                            <button class="btn btn-sm btn-success" onclick="processDistribution('{{ dist._id }}')">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">No distributions found</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Distribution History -->
+        <div class="tab-pane fade" id="distribution_history">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Recipient</th>
+                                    <th>Evac Center</th>
+                                    <th>Distributed By</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if history %}
+                                    {% for dist in history %}
+                                    <tr>
+                                        <td>{{ dist.date }}</td>
+                                        <td>{{ dist.item }}</td>
+                                        <td>{{ dist.quantity }} {{ dist.unit }}</td>
+                                        <td>{{ dist.recipient or '-' }}</td>
+                                        <td>{{ dist.evac_center or '-' }}</td>
+                                        <td>{{ dist.distributed_by or '-' }}</td>
+                                        <td>{{ dist.remarks or '-' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr><td colspan="7" class="text-center text-muted">No history found</td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Add Distribution Modal -->
+<div class="modal fade" id="addDistributionModal" tabindex="-1" aria-labelledby="addDistributionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Add Distribution</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_distribution') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Donor</label>
+                        <input type="text" class="form-control" name="donor" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Item</label>
+                        <input type="text" class="form-control" name="item" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-control" name="quantity" min="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Unit</label>
+                        <input type="text" class="form-control" name="unit" placeholder="e.g., pcs, kg" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" name="date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="status" required>
+                            <option value="pending" selected>Pending</option>
+                            <option value="received">Received</option>
+                            <option value="processing">Processing</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function viewDistribution(id) {
+    window.location.href = `/distributions/view/${id}`;
+}
+
+function processDistribution(id) {
+    if (confirm('Mark this distribution as received?')) {
+        fetch(`/process_distribution/${id}`, { method: 'POST' })
+            .then(res => res.ok && location.reload());
+    }
+}
+
+const searchInput = document.getElementById('searchDistributions');
+const filterSelect = document.getElementById('filterStatus');
+const rows = document.querySelectorAll('#distributionTableBody tr');
+
+function filterTable() {
+    const term = searchInput.value.toLowerCase();
+    const status = filterSelect.value.toLowerCase();
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const matchSearch = text.includes(term);
+        const matchStatus = !status || text.includes(status);
+        row.style.display = (matchSearch && matchStatus) ? '' : 'none';
+    });
+}
+
+searchInput.addEventListener('input', filterTable);
+filterSelect.addEventListener('change', filterTable);
+</script>
+{% endblock %}

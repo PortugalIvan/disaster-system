@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Add Resource{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus-circle"></i> Add New Resource
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ url_for('resources') }}">Resources</a></li>
+                            <li class="breadcrumb-item active">Add Resource</li>
+                        </ol>
+                    </nav>
+
+                    <form method="POST" action="{{ url_for('add_resource') }}">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Resource Type *</label>
+                            <input type="text" class="form-control form-control-lg" name="type" 
+                                   placeholder="e.g., Rice, Bottled Water, Medicine Kit" required>
+                            <small class="text-muted">Enter the name or type of the relief good</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Unit of Measurement *</label>
+                                    <select class="form-select form-select-lg" name="unit" required>
+                                        <option value="">Select Unit</option>
+                                        <option value="kg">Kilograms (kg)</option>
+                                        <option value="liters">Liters</option>
+                                        <option value="pcs">Pieces (pcs)</option>
+                                        <option value="boxes">Boxes</option>
+                                        <option value="packs">Packs</option>
+                                        <option value="kits">Kits</option>
+                                        <option value="sacks">Sacks</option>
+                                        <option value="cans">Cans</option>
+                                        <option value="bottles">Bottles</option>
+                                        <option value="sets">Sets</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Initial Quantity *</label>
+                                    <input type="number" class="form-control form-control-lg" name="quantity" 
+                                           min="0" step="1" placeholder="0" required>
+                                    <small class="text-muted">Current stock quantity</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> Make sure to enter accurate information. You can update quantities later through the edit function.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('resources') }}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Add Resource
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Guide -->
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-lightbulb"></i> Quick Guide</h6>
+                </div>
+                <div class="card-body">
+                    <h6>Common Resource Types:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Rice (kg/sacks)</li>
+                                <li><i class="fas fa-check text-success"></i> Canned Goods (pcs/cans)</li>
+                                <li><i class="fas fa-check text-success"></i> Instant Noodles (packs)</li>
+                                <li><i class="fas fa-check text-success"></i> Bottled Water (liters/bottles)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Medicine Kits (kits)</li>
+                                <li><i class="fas fa-check text-success"></i> Blankets (pcs)</li>
+                                <li><i class="fas fa-check text-success"></i> Hygiene Kits (kits)</li>
+                                <li><i class="fas fa-check text-success"></i> Tarpaulin (pcs)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

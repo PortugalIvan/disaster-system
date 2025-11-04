@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+{% block title %}Add New Family{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-color: #1e88e5;
+        --primary-hover: #1565c0;
+        --secondary-color: #6c757d;
+        --secondary-hover: #5a6268;
+        --danger-color: #dc3545;
+    }
+
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .card-header {
+        background-color: var(--primary-color);
+        color: #fff;
+    }
+
+    .form-label i {
+        color: var(--primary-color);
+        margin-right: 5px;
+    }
+
+    .table thead {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .alert-info {
+        background-color: #e3f2fd;
+        color: #0d47a1;
+        border: none;
+    }
+
+    .btn-primary-custom,
+    .btn-secondary-custom {
+        width: 100%;
+        border-radius: 8px;
+        text-align: center;
+        padding: 12px;
+        border: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary-custom {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary-custom:hover {
+        background-color: var(--primary-hover);
+    }
+
+    .btn-secondary-custom {
+        background-color: var(--secondary-color);
+        color: white;
+    }
+
+    .btn-secondary-custom:hover {
+        background-color: var(--secondary-hover);
+    }
+
+    .btn-add-member {
+        width: 100%;
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px;
+        font-weight: 500;
+    }
+
+    .remove-member {
+        background-color: var(--danger-color);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 5px 10px;
+    }
+
+    .button-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .button-row .btn-primary-custom,
+    .button-row .btn-secondary-custom {
+        flex: 1;
+    }
+    
+    .evac-center-info {
+        background-color: #f8f9fa;
+        border-left: 4px solid var(--primary-color);
+        padding: 10px;
+        margin-top: 8px;
+        border-radius: 4px;
+        display: none;
+    }
+    
+    .evac-center-info.active {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="dashboard-title text-primary">
+                <i class="fas fa-user-plus"></i> Add New Family
+            </h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('families') }}">Families</a></li>
+                    <li class="breadcrumb-item active">Add New</li>
+                </ol>
+            </nav>
+
+            <!-- Info -->
+            <div class="alert alert-info shadow-sm mt-3" role="alert">
+                <i class="fas fa-info-circle"></i> 
+                Please fill in all family details carefully. You can assign the family to an evacuation center during registration or later from the families page.
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Family Form -->
+    <div class="row">
+        <div class="col-lg-9 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-edit"></i> Family Information</h5>
+                </div>
+                <div class="card-body bg-white">
+                    <form method="POST" action="{{ url_for('add_family') }}" id="addFamilyForm">
+                        <!-- Family Name -->
+                        <div class="mb-3">
+                            <label for="family_name" class="form-label">
+                                <i class="fas fa-users"></i> Family Name *
+                            </label>
+                            <input type="text" class="form-control" id="family_name" name="family_name" placeholder="e.g. Dela Cruz Family" required>
+                        </div>
+
+                        <!-- Head of Family -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="head_of_family" class="form-label">
+                                    <i class="fas fa-user"></i> Head of Family *
+                                </label>
+                                <input type="text" class="form-control" id="head_of_family" name="head_of_family" placeholder="e.g. Juan Dela Cruz" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="head_age" class="form-label">
+                                    <i class="fas fa-hourglass-half"></i> Age
+                                </label>
+                                <input type="number" class="form-control" id="head_age" name="head_age" min="0" placeholder="e.g. 45">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="head_gender" class="form-label">
+                                    <i class="fas fa-venus-mars"></i> Gender
+                                </label>
+                                <select class="form-select" id="head_gender" name="head_gender">
+                                    <option value="">Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Contact -->
+                        <div class="mb-3">
+                            <label for="contact" class="form-label">
+                                <i class="fas fa-phone-alt"></i> Contact Number
+                            </label>
+                            <input type="text" class="form-control" id="contact" name="contact" placeholder="e.g. 09123456789">
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label for="address" class="form-label">
+                                <i class="fas fa-home"></i> Address *
+                            </label>
+                            <textarea class="form-control" id="address" name="address" rows="2" placeholder="e.g. Purok 3, Barangay San Roque" required></textarea>
+                        </div>
+
+                        <!-- Barangay -->
+                        <div class="mb-3">
+                            <label for="barangay" class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Barangay
+                            </label>
+                            <input type="text" class="form-control" id="barangay" name="barangay" placeholder="e.g. San Roque">
+                        </div>
+
+                        <!-- Evacuation Center -->
+                        <div class="mb-3">
+                            <label for="evac_center" class="form-label">
+                                <i class="fas fa-building"></i> Evacuation Center (Optional)
+                            </label>
+                            <select class="form-select" id="evac_center" name="evac_center">
+                                <option value="">Select Center (or assign later)</option>
+                                {% for center in evacuation_centers %}
+                                    {% set current = center.current_occupancy or 0 %}
+                                    {% set capacity = center.capacity or center.max_capacity or 0 %}
+                                    {% set available = capacity - current %}
+                                    {% set is_full = current >= capacity %}
+                                    <option value="{{ center._id }}" 
+                                            data-name="{{ center.name }}"
+                                            data-capacity="{{ capacity }}"
+                                            data-occupancy="{{ current }}"
+                                            data-available="{{ available }}"
+                                            {% if is_full %}disabled{% endif %}>
+                                        {{ center.name }} - 
+                                        {% if is_full %}
+                                            (FULL)
+                                        {% else %}
+                                            ({{ available }} slots available)
+                                        {% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="evac-center-info" id="centerInfo">
+                                <small>
+                                    <strong><i class="fas fa-info-circle"></i> Center Details:</strong><br>
+                                    <span id="centerName"></span><br>
+                                    <span id="centerCapacity"></span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Date Registered -->
+                        <div class="mb-3">
+                            <label for="date_registered" class="form-label">
+                                <i class="fas fa-calendar-alt"></i> Date Registered
+                            </label>
+                            <input type="date" class="form-control" id="date_registered" name="date_registered" value="{{ now.strftime('%Y-%m-%d') }}">
+                        </div>
+
+                        <!-- Status -->
+                        <div class="mb-3">
+                            <label for="status" class="form-label">
+                                <i class="fas fa-flag"></i> Status *
+                            </label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="active">Active</option>
+                                <option value="transferred">Transferred</option>
+                                <option value="returned">Returned</option>
+                            </select>
+                            <small class="text-muted">Note: Status will automatically be set to "Assigned" if you select an evacuation center.</small>
+                        </div>
+
+                        <hr>
+
+                        <!-- Family Members Table -->
+                        <h6 class="text-primary fw-bold mb-2"><i class="fas fa-users"></i> Family Members</h6>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-bordered align-middle" id="membersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Relationship</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Vulnerable</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <button type="button" id="addMemberBtn" class="btn-add-member">
+                            <i class="fas fa-plus"></i> Add Member
+                        </button>
+
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle"></i> Total Members (including Head): 
+                            <strong><span id="memberCount">1</span></strong>
+                        </div>
+
+                        <hr>
+
+                        <!-- Placeholder sections -->
+                        <div class="alert alert-light border">
+                            <i class="fas fa-history text-primary"></i> 
+                            Evacuation History, Relief Assistance, and Incident Reports 
+                            will be automatically linked and viewable in the Family Record page after registration.
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="button-row">
+                            <button type="submit" class="btn-primary-custom">
+                                <i class="fas fa-save"></i> Save Family
+                            </button>
+                            <a href="{{ url_for('families') }}" class="btn-secondary-custom">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Instructions Card -->
+            <div class="card mt-3 shadow-sm">
+                <div class="card-body bg-light">
+                    <h6 class="text-primary"><i class="fas fa-question-circle"></i> Instructions</h6>
+                    <ul class="mb-0">
+                        <li>Fields marked with * are required.</li>
+                        <li>Head of Family counts as one member.</li>
+                        <li>Add all family members accurately and include vulnerable persons.</li>
+                        <li>"Vulnerable" refers to children, elderly, pregnant women, or PWDs.</li>
+                        <li>You can assign the family to an evacuation center now or later from the families page.</li>
+                        <li>If a center is full, it will be disabled in the dropdown.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const membersTable = document.querySelector('#membersTable tbody');
+const addMemberBtn = document.getElementById('addMemberBtn');
+const memberCountDisplay = document.getElementById('memberCount');
+const evacCenterSelect = document.getElementById('evac_center');
+const centerInfo = document.getElementById('centerInfo');
+
+function updateMemberCount() {
+    const rows = membersTable.querySelectorAll('tr').length;
+    memberCountDisplay.textContent = rows + 1;
+}
+
+// Show center info when selected
+evacCenterSelect.addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    
+    if (this.value) {
+        const name = selectedOption.getAttribute('data-name');
+        const capacity = selectedOption.getAttribute('data-capacity');
+        const occupancy = selectedOption.getAttribute('data-occupancy');
+        const available = selectedOption.getAttribute('data-available');
+        
+        document.getElementById('centerName').textContent = name;
+        document.getElementById('centerCapacity').innerHTML = 
+            `Capacity: ${occupancy}/${capacity} (${available} slots available)`;
+        centerInfo.classList.add('active');
+    } else {
+        centerInfo.classList.remove('active');
+    }
+});
+
+addMemberBtn.addEventListener('click', () => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+        <td><input type="text" name="member_name[]" class="form-control" placeholder="Member name" required></td>
+        <td>
+            <select name="relationship[]" class="form-select" required>
+                <option value="">Select</option>
+                <option value="Spouse">Spouse</option>
+                <option value="Child">Child</option>
+                <option value="Parent">Parent</option>
+                <option value="Sibling">Sibling</option>
+                <option value="Relative">Relative</option>
+                <option value="Other">Other</option>
+            </select>
+        </td>
+        <td><input type="number" name="member_age[]" class="form-control" min="0" placeholder="Age" required></td>
+        <td>
+            <select name="member_gender[]" class="form-select" required>
+                <option value="">Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+        </td>
+        <td>
+            <select name="vulnerable[]" class="form-select">
+                <option value="None">None</option>
+                <option value="Child">Child</option>
+                <option value="Senior Citizen">Senior Citizen</option>
+                <option value="Pregnant">Pregnant</option>
+                <option value="PWD">PWD</option>
+            </select>
+        </td>
+        <td class="text-center">
+            <button type="button" class="remove-member"><i class="fas fa-trash"></i></button>
+        </td>
+    `;
+    membersTable.appendChild(row);
+    updateMemberCount();
+});
+
+membersTable.addEventListener('click', e => {
+    if (e.target.closest('.remove-member')) {
+        e.target.closest('tr').remove();
+        updateMemberCount();
+    }
+});
+
+// Form validation
+document.getElementById('addFamilyForm').addEventListener('submit', function(e) {
+    const centerSelect = document.getElementById('evac_center');
+    const selectedOption = centerSelect.options[centerSelect.selectedIndex];
+    
+    if (centerSelect.value && selectedOption.disabled) {
+        e.preventDefault();
+        alert('The selected evacuation center is full. Please choose another center or leave it unassigned.');
+        return false;
+    }
+});
+</script>
+{% endblock %}

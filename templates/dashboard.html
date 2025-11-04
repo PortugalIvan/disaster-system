@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Disaster Management Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="dashboard-title">
+                <i class="fas fa-tachometer-alt"></i>
+                Disaster Management Dashboard
+            </h1>
+            <p class="text-muted">Real-time barangay disaster response monitoring</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards (Top Row) -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-2">
+            <div class="stats-card bg-primary">
+                <div class="stats-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stats-content">
+                    <h6>Total Families</h6>
+                    <h2>{{ total_families or 0 }}</h2>
+                    <small>Registered</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="stats-card bg-success">
+                <div class="stats-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="stats-content">
+                    <h6>In Evacuation</h6>
+                    <h2>{{ families_in_evac or 0 }}</h2>
+                    <small>Families</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="stats-card bg-info">
+                <div class="stats-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div class="stats-content">
+                    <h6>Evac Centers</h6>
+                    <div class="center-status">
+                        <span class="badge bg-success">{{ centers_open or 0 }} Open</span>
+                        <span class="badge bg-warning">{{ centers_full or 0 }} Full</span>
+                        <span class="badge bg-secondary">{{ centers_closed or 0 }} Closed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="stats-card bg-warning">
+                <div class="stats-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stats-content">
+                    <h6>Pending Requests</h6>
+                    <h2>{{ pending_requests or 0 }}</h2>
+                    <small>Resources</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="stats-card bg-danger">
+                <div class="stats-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="stats-content">
+                    <h6>Relief Packs</h6>
+                    <h2>{{ relief_distributed_today or 0 }}</h2>
+                    <small>Distributed Today</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="stats-card bg-dark">
+                <div class="stats-icon">
+                    <i class="fas fa-heart-pulse"></i>
+                </div>
+                <div class="stats-content">
+                    <h6>Health Alerts</h6>
+                    <h2>{{ health_alerts or 0 }}</h2>
+                    <small>Active Cases</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="row">
+        <!-- Charts Section (Left Side) -->
+        <div class="col-lg-9">
+            <!-- Charts Row 1 -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h5 class="chart-title">
+                            <i class="fas fa-users"></i>
+                            Evacuees per Center
+                        </h5>
+                        <canvas id="evacueesChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h5 class="chart-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Inventory: Remaining vs Distributed
+                        </h5>
+                        <canvas id="inventoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h5 class="chart-title">
+                            <i class="fas fa-shield-alt"></i>
+                            Vulnerable Groups Distribution
+                        </h5>
+                        <canvas id="vulnerableChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-container">
+                        <h5 class="chart-title">
+                            <i class="fas fa-calendar-week"></i>
+                            Daily Relief Distribution (Last 7 Days)
+                        </h5>
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Panel (Right Side) -->
+        <div class="col-lg-3">
+            <div class="alerts-panel">
+                <h4 class="alerts-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Active Alerts
+                </h4>
+                
+                <div class="alerts-container">
+                    {% if alerts and alerts|length > 0 %}
+                        {% for alert in alerts %}
+                            <div class="alert-item alert-{{ alert.type }}">
+                                <div class="alert-icon">
+                                    {% if alert.type == 'critical' %}
+                                        <i class="fas fa-exclamation-circle"></i>
+                                    {% elif alert.type == 'warning' %}
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    {% else %}
+                                        <i class="fas fa-info-circle"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="alert-content">
+                                    <strong>{{ alert.title }}</strong>
+                                    <p>{{ alert.message }}</p>
+                                    <small class="alert-time">{{ alert.timestamp }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert-item alert-success">
+                            <div class="alert-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="alert-content">
+                                <strong>All Clear</strong>
+                                <p>No active alerts at this time</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions mt-4">
+                    <h6>Quick Actions</h6>
+                    <button class="btn btn-sm btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-plus"></i> Add Alert
+                    </button>
+                    <button class="btn btn-sm btn-outline-success w-100 mb-2">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                    <button class="btn btn-sm btn-outline-info w-100">
+                        <i class="fas fa-sync"></i> Refresh Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Table -->
+    <div class="row mt-5">
+        <div class="col">
+            <div class="summary-table-container">
+                <h4 class="section-title">
+                    <i class="fas fa-clipboard-list"></i>
+                    Detailed Summary
+                </h4>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th><i class="fas fa-chart-bar"></i> Metric</th>
+                                <th><i class="fas fa-calculator"></i> Value</th>
+                                <th><i class="fas fa-comment"></i> Remarks</th>
+                                <th><i class="fas fa-chart-line"></i> Trend</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Total Evacuation Centers</td>
+                                <td><strong>{{ total_centers or 0 }}</strong></td>
+                                <td>{{ centers_open or 0 }} Open, {{ centers_full or 0 }} Full, {{ centers_closed or 0 }} Closed</td>
+                                <td><span class="trend trend-stable"><i class="fas fa-minus"></i></span></td>
+                            </tr>
+                            <tr>
+                                <td>Total Families Registered</td>
+                                <td><strong>{{ total_families or 0 }}</strong></td>
+                                <td>Across all evacuation centers</td>
+                                <td><span class="trend trend-up"><i class="fas fa-arrow-up"></i></span></td>
+                            </tr>
+                            <tr>
+                                <td>Total Individuals</td>
+                                <td><strong>{{ total_individuals or 0 }}</strong></td>
+                                <td>From {{ total_families or 0 }} registered families</td>
+                                <td><span class="trend trend-up"><i class="fas fa-arrow-up"></i></span></td>
+                            </tr>
+                            <tr>
+                                <td>Available Relief Packs</td>
+                                <td><strong>{{ available_relief or 0 }}</strong></td>
+                                <td>Estimated {{ relief_days or 0 }} days supply remaining</td>
+                                <td><span class="trend trend-down"><i class="fas fa-arrow-down"></i></span></td>
+                            </tr>
+                            <tr>
+                                <td>Capacity Utilization</td>
+                                <td><strong>{{ capacity_percentage or 0 }}%</strong></td>
+                                <td>Average across all centers</td>
+                                <td><span class="trend trend-up"><i class="fas fa-arrow-up"></i></span></td>
+                            </tr>
+                            <tr>
+                                <td>Active Health Alerts</td>
+                                <td><strong>{{ health_alerts or 0 }}</strong></td>
+                                <td>
+                                    {% if health_alert_types %}
+                                        {{ health_alert_types|join(', ') }}
+                                    {% else %}
+                                        No health concerns reported
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if health_alerts > 0 %}
+                                        <span class="trend trend-warning"><i class="fas fa-exclamation-triangle"></i></span>
+                                    {% else %}
+                                        <span class="trend trend-stable"><i class="fas fa-check-circle"></i></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard-charts.js') }}"></script>
+{% endblock %}

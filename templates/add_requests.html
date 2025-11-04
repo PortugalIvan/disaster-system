@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">📝 New Resource Request</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_request') }}" id="requestForm">
+                        <!-- Evacuation Center -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Evacuation Center *</label>
+                            <select name="evac_center_id" class="form-select" required>
+                                <option value="">Select evacuation center</option>
+                                {% for center in centers %}
+                                <option value="{{ center._id }}">
+                                    {{ center.name }} - {{ center.barangay }} 
+                                    ({{ center.current_evacuees }}/{{ center.capacity }} evacuees)
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Contact Number *</label>
+                                <input type="tel" name="contact_number" class="form-control" 
+                                       placeholder="09XXXXXXXXX" pattern="[0-9]{11}" required>
+                                <small class="text-muted">11-digit mobile number</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Number of Evacuees *</label>
+                                <input type="number" name="evacuees_count" class="form-control" 
+                                       min="1" placeholder="Enter number" required>
+                            </div>
+                        </div>
+
+                        <!-- Priority Level -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Priority Level *</label>
+                            <select name="priority" class="form-select" required>
+                                <option value="Low">Low - Can wait 24-48 hours</option>
+                                <option value="Medium" selected>Medium - Needed within 24 hours</option>
+                                <option value="High">High - Needed within 12 hours</option>
+                                <option value="Critical">Critical - Urgent (less than 6 hours)</option>
+                            </select>
+                        </div>
+
+                        <!-- Resources Section -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Requested Resources *</label>
+                            <div id="resources-container">
+                                <div class="resource-item card mb-3">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-5">
+                                                <label class="form-label">Resource Type</label>
+                                                <select name="resource_type[]" class="form-select" required>
+                                                    <option value="">Select type</option>
+                                                    <optgroup label="Food">
+                                                        <option value="Rice">Rice</option>
+                                                        <option value="Canned Goods">Canned Goods</option>
+                                                        <option value="Instant Noodles">Instant Noodles</option>
+                                                        <option value="Bottled Water">Bottled Water</option>
+                                                        <option value="Coffee">Coffee</option>
+                                                        <option value="Milk">Milk</option>
+                                                        <option value="Bread">Bread</option>
+                                                    </optgroup>
+                                                    <optgroup label="Medical">
+                                                        <option value="First Aid Kit">First Aid Kit</option>
+                                                        <option value="Medicines">Medicines</option>
+                                                        <option value="Vitamins">Vitamins</option>
+                                                        <option value="Bandages">Bandages</option>
+                                                        <option value="Alcohol">Alcohol</option>
+                                                        <option value="Face Masks">Face Masks</option>
+                                                    </optgroup>
+                                                    <optgroup label="Hygiene">
+                                                        <option value="Soap">Soap</option>
+                                                        <option value="Shampoo">Shampoo</option>
+                                                        <option value="Toothpaste">Toothpaste</option>
+                                                        <option value="Toothbrush">Toothbrush</option>
+                                                        <option value="Sanitary Napkins">Sanitary Napkins</option>
+                                                        <option value="Diapers">Diapers</option>
+                                                        <option value="Towels">Towels</option>
+                                                    </optgroup>
+                                                    <optgroup label="Clothing & Bedding">
+                                                        <option value="Blankets">Blankets</option>
+                                                        <option value="Sleeping Mats">Sleeping Mats</option>
+                                                        <option value="Clothes">Clothes</option>
+                                                        <option value="Mosquito Nets">Mosquito Nets</option>
+                                                    </optgroup>
+                                                    <optgroup label="Others">
+                                                        <option value="Flashlight">Flashlight</option>
+                                                        <option value="Batteries">Batteries</option>
+                                                        <option value="Plastic Bags">Plastic Bags</option>
+                                                        <option value="Kitchen Utensils">Kitchen Utensils</option>
+                                                        <option value="Other">Other (specify in notes)</option>
+                                                    </optgroup>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Quantity</label>
+                                                <input type="number" name="quantity[]" class="form-control" 
+                                                       min="1" step="any" placeholder="0" required>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Unit</label>
+                                                <select name="unit[]" class="form-select" required>
+                                                    <option value="pcs">Pieces</option>
+                                                    <option value="kg">Kilograms</option>
+                                                    <option value="sacks">Sacks</option>
+                                                    <option value="boxes">Boxes</option>
+                                                    <option value="bottles">Bottles</option>
+                                                    <option value="packs">Packs</option>
+                                                    <option value="liters">Liters</option>
+                                                    <option value="sets">Sets</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-1 d-flex align-items-end">
+                                                <button type="button" class="btn btn-danger btn-sm remove-resource" style="display:none;">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary" id="add-resource">
+                                <i class="bi bi-plus-circle"></i> Add Another Resource
+                            </button>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Additional Notes</label>
+                            <textarea name="notes" class="form-control" rows="4" 
+                                      placeholder="Please provide any additional information such as specific needs, urgency reasons, or special circumstances..."></textarea>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('resource_requests') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-send"></i> Submit Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('resources-container');
+    const addButton = document.getElementById('add-resource');
+    
+    addButton.addEventListener('click', function() {
+        const resourceItem = document.querySelector('.resource-item').cloneNode(true);
+        
+        // Clear values
+        resourceItem.querySelectorAll('input, select').forEach(input => {
+            if (input.type !== 'button') input.value = '';
+        });
+        
+        // Show remove button
+        resourceItem.querySelector('.remove-resource').style.display = 'block';
+        
+        container.appendChild(resourceItem);
+        updateRemoveButtons();
+    });
+    
+    container.addEventListener('click', function(e) {
+        if (e.target.closest('.remove-resource')) {
+            e.target.closest('.resource-item').remove();
+            updateRemoveButtons();
+        }
+    });
+    
+    function updateRemoveButtons() {
+        const items = container.querySelectorAll('.resource-item');
+        items.forEach((item, index) => {
+            const removeBtn = item.querySelector('.remove-resource');
+            removeBtn.style.display = items.length > 1 ? 'block' : 'none';
+        });
+    }
+});
+</script>
+
+<style>
+.resource-item {
+    border-left: 3px solid #0d6efd;
+}
+
+.form-label.fw-bold {
+    color: #495057;
+}
+
+.card-header {
+    border-bottom: 3px solid #0a58ca;
+}
+</style>
+{% endblock %}

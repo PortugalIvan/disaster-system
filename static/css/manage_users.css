@@ -1,0 +1,172 @@
+/* ===============================
+   GENERAL PAGE STYLING
+================================= */
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+.container-fluid {
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* ===============================
+   DASHBOARD HEADER
+================================= */
+.dashboard-title {
+    font-size: 2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dashboard-title i {
+    color: #0d6efd;
+}
+
+/* ===============================
+   STATS CARDS
+================================= */
+.stats-card {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease-in-out;
+}
+
+.stats-card:hover {
+    transform: translateY(-3px);
+}
+
+.stats-icon {
+    font-size: 2.5rem;
+    margin-right: 1rem;
+    opacity: 0.8;
+}
+
+.stats-content h6 {
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.stats-content h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0.2rem 0;
+}
+
+.stats-content small {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+/* Custom background colors for stats */
+.bg-primary { background-color: #0d6efd !important; }
+.bg-success { background-color: #198754 !important; }
+.bg-warning { background-color: #ffc107 !important; color: #212529 !important; }
+.bg-info    { background-color: #0dcaf0 !important; color: #212529 !important; }
+
+/* ===============================
+   TABLES
+================================= */
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+    cursor: pointer;
+}
+
+.table-dark th {
+    background-color: #343a40 !important;
+    color: #fff;
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.4em 0.6em;
+}
+
+/* Status badges */
+.badge.bg-success { background-color: #198754 !important; }
+.badge.bg-warning { background-color: #ffc107 !important; color: #212529 !important; }
+.badge.bg-danger { background-color: #dc3545 !important; }
+.badge.bg-info { background-color: #0dcaf0 !important; color: #212529 !important; }
+
+/* ===============================
+   BUTTONS
+================================= */
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+}
+
+/* Modal customization */
+.modal-content {
+    border-radius: 0.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+    background-color: #f1f1f1;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.modal-title i {
+    margin-right: 0.5rem;
+}
+
+.modal-footer {
+    border-top: 1px solid #dee2e6;
+}
+
+/* ===============================
+   NAV TABS
+================================= */
+.nav-tabs .nav-link {
+    font-weight: 500;
+    color: #495057;
+    border: none;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease-in-out;
+}
+
+.nav-tabs .nav-link.active {
+    border-bottom: 3px solid #0d6efd;
+    color: #0d6efd;
+}
+
+.nav-tabs .nav-link:hover {
+    color: #0d6efd;
+}
+
+/* ===============================
+   SEARCH AND FILTER
+================================= */
+#searchUsers {
+    margin-bottom: 0.5rem;
+}
+
+.form-select, .form-control {
+    border-radius: 0.4rem;
+}
+
+/* ===============================
+   RESPONSIVE
+================================= */
+@media (max-width: 768px) {
+    .stats-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .stats-icon {
+        margin-bottom: 0.5rem;
+    }
+}

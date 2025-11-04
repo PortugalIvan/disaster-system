@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block title %}{{ center.name }} - Evacuation Center{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.stats-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s, filter 0.2s;
+}
+.stats-card:hover {
+    transform: translateY(-5px);
+    filter: brightness(1.05);
+}
+.stats-icon {
+    font-size: 2.5rem;
+    opacity: 0.9;
+}
+.info-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+.badge-status {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.table thead {
+    background-color: #f8f9fa;
+}
+.table th {
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+}
+.btn-unassign {
+    color: #dc3545;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-unassign:hover {
+    color: #a71d2a;
+    text-decoration: underline;
+}
+.facility-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+
+    <!-- Header -->
+    <div class="row mb-4 align-items-center">
+        <div class="col">
+            <h1 class="dashboard-title">
+                <i class="fas fa-building text-primary"></i> {{ center.name }}
+            </h1>
+            <p class="text-muted mb-1">
+                <i class="fas fa-map-marker-alt text-danger"></i> {{ center.address }}
+            </p>
+            <p class="text-muted mb-0">
+                <small><i class="fas fa-id-badge"></i> Center ID: <strong>{{ center.center_code or center._id }}</strong></small>
+            </p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('evac_centers') }}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back to Centers
+            </a>
+            <a href="{{ url_for('edit_evac_center', id=center._id|string) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit Center
+            </a>
+        </div>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="row g-3 mb-4">
+
+        <!-- Families -->
+        <div class="col-xl-2 col-lg-4 col-md-6">
+            <div class="stats-card" style="background: linear-gradient(135deg, #4a90e2, #357ab8);">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon me-3"><i class="fas fa-users"></i></div>
+                    <div>
+                        <h6 class="mb-1">Families</h6>
+                        <h2 class="mb-0">{{ total_families }}</h2>
+                        <small>Currently Sheltered</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Individuals -->
+        <div class="col-xl-2 col-lg-4 col-md-6">
+            <div class="stats-card" style="background: linear-gradient(135deg, #50c1b0, #2a9d8f);">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon me-3"><i class="fas fa-user-friends"></i></div>
+                    <div>
+                        <h6 class="mb-1">Individuals</h6>
+                        <h2 class="mb-0">{{ total_individuals }}</h2>
+                        <small>Total People</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Occupancy -->
+        <div class="col-xl-2 col-lg-4 col-md-6">
+            <div class="stats-card" style="background: linear-gradient(135deg, #f6a560, #d98c3d);">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon me-3"><i class="fas fa-bed"></i></div>
+                    <div>
+                        {% set max_cap = center.max_capacity or center.capacity or 1 %}
+                        {% set percent = (center.current_occupancy / max_cap * 100) if max_cap > 0 else 0 %}
+                        <h6 class="mb-1">Occupancy</h6>
+                        <h2 class="mb-0">{{ "%.0f"|format(percent) }}%</h2>
+                        <small>{{ center.current_occupancy }}/{{ max_cap }} occupied</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Slots -->
+        <div class="col-xl-2 col-lg-4 col-md-6">
+            {% set available_slots = max_cap - center.current_occupancy %}
+            <div class="stats-card {% if available_slots <= 0 %}bg-danger{% else %}bg-secondary{% endif %}">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon me-3">
+                        {% if available_slots <= 0 %}
+                        <i class="fas fa-exclamation-triangle"></i>
+                        {% else %}
+                        <i class="fas fa-door-closed"></i>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h6 class="mb-1">Available Slots</h6>
+                        <h2 class="mb-0">{{ available_slots if available_slots > 0 else 0 }}</h2>
+                        <small>Remaining Capacity</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div class="col-xl-2 col-lg-4 col-md-6">
+            <div class="stats-card 
+                {% if center.status == 'open' %}bg-success
+                {% elif center.status == 'full' %}bg-warning
+                {% else %}bg-dark{% endif %}">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon me-3"><i class="fas fa-door-open"></i></div>
+                    <div>
+                        <h6 class="mb-1">Status</h6>
+                        <h2 class="mb-0">{{ center.status|upper }}</h2>
+                        <small>Availability</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Facilities -->
+        <div class="col-xl-2 col-lg-4 col-md-6">
+            <div class="stats-card" style="background: linear-gradient(135deg, #7f8fa6, #596275);">
+                <div class="d-flex align-items-center">
+                    <div class="stats-icon me-3"><i class="fas fa-tools"></i></div>
+                    <div>
+                        <h6 class="mb-1">Facilities</h6>
+                        <h2 class="mb-0">{{ center.facilities|length if center.facilities else 0 }}</h2>
+                        <small>Available Services</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+<!-- Center Details -->
+<div class="card info-card mb-4 shadow-sm">
+    <div class="card-header" style="background-color: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+        <h5 class="mb-0 text-dark fw-semibold" style="font-family: 'Inter', sans-serif;">
+            <i class="fas fa-info-circle text-primary me-2"></i> Center Details
+        </h5>
+    </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <p class="mb-2"><i class="fas fa-user-tie text-secondary"></i> <strong>Manager:</strong> <span class="text-muted">{{ center.manager or 'N/A' }}</span></p>
+                    <p class="mb-2"><i class="fas fa-phone text-success"></i> <strong>Contact:</strong> <span class="text-muted">{{ center.contact or 'N/A' }}</span></p>
+                    <p class="mb-0"><i class="fas fa-map-pin text-danger"></i> <strong>Barangay:</strong> <span class="text-muted">{{ center.barangay or 'N/A' }}</span></p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-2"><i class="fas fa-clock text-warning"></i> <strong>Last Updated:</strong> <span class="text-muted">{{ center.updated_at or "N/A" }}</span></p>
+                    <p class="mb-2"><i class="fas fa-calendar text-info"></i> <strong>Created:</strong> <span class="text-muted">{{ center.created_at or "N/A" }}</span></p>
+                    <p class="mb-0"><i class="fas fa-id-badge text-primary"></i> <strong>Center Code:</strong> <span class="text-muted">{{ center.center_code or center._id }}</span></p>
+                </div>
+            </div>
+
+            <!-- Capacity Bar -->
+            <div class="mt-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <small class="fw-bold">Capacity Usage</small>
+                    <small class="fw-bold">{{ center.current_occupancy }}/{{ max_cap }}</small>
+                </div>
+                <div class="progress" style="height: 26px;">
+                    <div class="progress-bar 
+                        {% if percent >= 90 %}bg-danger
+                        {% elif percent >= 75 %}bg-warning
+                        {% else %}bg-success{% endif %}" 
+                        style="width: {{ percent }}%;">
+                        {{ "%.0f"|format(percent) }}%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facilities -->
+            {% if center.facilities %}
+            <div class="mt-4">
+                <h6 class="mb-3"><i class="fas fa-tools text-secondary"></i> Available Facilities</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for facility in center.facilities %}
+                    <span class="facility-badge bg-light text-dark border">
+                        <i class="fas fa-check-circle text-success"></i> {{ facility }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Families Section -->
+   <!-- Families Section -->
+   <div class="card info-card shadow-sm">
+    <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center" style="background-color: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+        <!-- Header Text -->
+        <h5 class="mb-2 mb-md-0 text-dark fw-semibold" style="font-family: 'Inter', sans-serif; white-space: nowrap; margin-right: 1rem;">
+            <i class="fas fa-users text-primary me-2"></i> Families in {{ center.name }}
+        </h5>
+        <!-- Assign Button -->
+        <a href="{{ url_for('families') }}" class="btn btn-sm btn-primary fw-semibold mt-2 mt-md-0" style="font-family: 'Inter', sans-serif;">
+            <i class="fas fa-plus me-1"></i> Assign Family
+        </a>
+    </div>
+</div>
+
+
+
+        <div class="card-body">
+            {% if families and families|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-users"></i> Family Name</th>
+                            <th><i class="fas fa-user"></i> Head of Family</th>
+                            <th class="text-center"><i class="fas fa-user-friends"></i> Members</th>
+                            <th><i class="fas fa-map-marker-alt"></i> Barangay</th>
+                            <th><i class="fas fa-calendar"></i> Date Admitted</th>
+                            <th class="text-center"><i class="fas fa-info-circle"></i> Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fam in families %}
+                        <tr>
+                            <td><strong>{{ fam.family_name or 'N/A' }}</strong></td>
+                            <td>{{ fam.head_of_family or fam.head or 'N/A' }}</td>
+                            <td class="text-center"><span class="badge bg-info">{{ fam.member_count }}</span></td>
+                            <td>{{ fam.barangay or 'N/A' }}</td>
+                            <td><small>{{ fam.date_admitted or 'N/A' }}</small></td>
+                            <td class="text-center">
+                                <span class="badge-status
+                                    {% if fam.status == 'active' or fam.status == 'Assigned' %}bg-success text-white
+                                    {% elif fam.status == 'returned' %}bg-secondary text-white
+                                    {% elif fam.status == 'transferred' %}bg-warning text-dark
+                                    {% else %}bg-dark text-white{% endif %}">
+                                    {{ fam.status|capitalize }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <a href="{{ url_for('unassign_family', family_id=fam._id|string, center_id=center._id|string) }}"
+                                   class="btn-unassign"
+                                   onclick="return confirm('Are you sure you want to unassign {{ fam.family_name }}?\n\nThis will:\n• Remove the family from this center\n• Update occupancy count\n• Set family status to unassigned')">
+                                    <i class="fas fa-user-times"></i> Unassign
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Summary Footer -->
+            <div class="mt-3 p-3 bg-light rounded">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <strong class="text-primary">{{ total_families }}</strong>
+                        <small class="d-block text-muted">Total Families</small>
+                    </div>
+                    <div class="col-md-4">
+                        <strong class="text-info">{{ total_individuals }}</strong>
+                        <small class="d-block text-muted">Total Individuals</small>
+                    </div>
+                    <div class="col-md-4">
+                        <strong class="text-success">{{ max_cap - center.current_occupancy }}</strong>
+                        <small class="d-block text-muted">Available Slots</small>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No families currently assigned to this center.</h5>
+                <p class="text-muted mb-4">Start by assigning families from the Families page.</p>
+                <a href="{{ url_for('families') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Go to Families
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    console.log("Viewing Evacuation Center: {{ center.name }}");
+    
+    // Add confirmation for unassign with more details
+    document.querySelectorAll('.btn-unassign').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            const familyName = this.closest('tr').querySelector('td:first-child strong').textContent;
+            const memberCount = this.closest('tr').querySelector('.badge.bg-info').textContent;
+            
+            const confirmed = confirm(
+                `Unassign ${familyName}?\n\n` +
+                `This will:\n` +
+                `• Remove ${memberCount} individual(s) from this center\n` +
+                `• Update the occupancy count\n` +
+                `• Set family status to unassigned\n\n` +
+                `Do you want to continue?`
+            );
+            
+            if (!confirmed) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

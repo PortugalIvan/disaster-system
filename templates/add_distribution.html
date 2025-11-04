@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Add Distribution</h2>
+<form method="POST">
+    <label for="family_id">Family:</label><br>
+    <select name="family_id" required>
+        {% for fam in families %}
+        <option value="{{ fam._id }}">{{ fam.head_of_family }} ({{ fam.address }})</option>
+        {% endfor %}
+    </select><br><br>
+
+    <label for="resource_id">Resource:</label><br>
+    <select name="resource_id" required>
+        {% for res in resources %}
+        <option value="{{ res._id }}">{{ res.type }} - Available: {{ res.quantity }} {{ res.unit }}</option>
+        {% endfor %}
+    </select><br><br>
+
+    <label for="quantity">Quantity:</label><br>
+    <input type="number" name="quantity" min="1" required><br><br>
+
+    <button type="submit">Save</button>
+</form>
+<br>
+<a href="{{ url_for('distributions') }}">⬅️ Back</a>
+{% endblock %}
